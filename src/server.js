@@ -1,6 +1,7 @@
 require('dotenv').config();
 
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const morgan = require('morgan');
@@ -55,7 +56,10 @@ app.use('/api-docs', (req, res, next) => {
 }));
 
 // API Routes
-app.get('/health', (req, res) => res.status(200).json({ status: 'healthy' }));
+app.get('/health', (req, res) => res.status(200).json({
+  status: 'healthy',
+  db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
+}));
 app.get('/', (req, res) => res.json({ message: 'Welcome to CRM API' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/campaigns', campaignRoutes);
