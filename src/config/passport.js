@@ -3,19 +3,12 @@ const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const JwtStrategy = require('passport-jwt').Strategy;
 const ExtractJwt = require('passport-jwt').ExtractJwt;
 const User = require('../models/User');
+const { getToken } = require('../middleware/auth');
 require('dotenv').config();
 
-// JWT options
-const cookieExtractor = (req) => {
-  let token = null;
-  if (req && req.cookies) {
-    token = req.cookies['jwt'];
-  }
-  return token;
-};
-
+// JWT options: token from the Authorization header or the jwt cookie
 const jwtOptions = {
-  jwtFromRequest: cookieExtractor,
+  jwtFromRequest: (req) => getToken(req) || null,
   secretOrKey: process.env.JWT_SECRET
 };
 

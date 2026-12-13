@@ -116,7 +116,10 @@ router.get('/google/callback',
         });
       }
 
-      res.redirect(`${process.env.FRONTEND_URL}/login?success=true`);
+      // Also hand the token to the frontend in the URL fragment (never sent
+      // to any server) so it can use an Authorization header when the
+      // browser blocks the third-party cookie.
+      res.redirect(`${process.env.FRONTEND_URL}/login?success=true#token=${encodeURIComponent(token)}`);
     } catch (error) {
       console.error('Auth callback error:', error);
       res.redirect(`${process.env.FRONTEND_URL}/login?error=true`);
