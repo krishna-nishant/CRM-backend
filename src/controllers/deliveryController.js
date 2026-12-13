@@ -3,37 +3,25 @@ const Campaign = require('../models/Campaign');
 const messageProcessor = require('../services/messageProcessor');
 const Customer = require('../models/Customer');
 const mongoose = require('mongoose');
+const { buildCustomerQuery } = require('../utils/ruleQuery');
 
 exports.startCampaign = async (req, res) => {
   try {
     const { campaignId } = req.params;
+    if (!mongoose.isValidObjectId(campaignId)) {
+      return res.status(404).json({ error: 'Campaign not found' });
+    }
     const campaignObjectId = new mongoose.Types.ObjectId(campaignId);
     
-    const campaign = await Campaign.findById(campaignObjectId)
-      .populate('rules');
+    const campaign = await Campaign.findById(campaignObjectId);
     
     if (!campaign) {
       return res.status(404).json({ error: 'Campaign not found' });
     }
 
-    // Convert campaign rules to MongoDB query
-    const query = {};
-    campaign.rules.forEach(rule => {
-      const field = rule.condition;
-      const value = rule.value;
-      
-      switch(rule.operator) {
-        case 'gt':
-          query[field] = { $gt: value };
-          break;
-        case 'lt':
-          query[field] = { $lt: value };
-          break;
-        case 'eq':
-          query[field] = value;
-          break;
-      }
-    });
+    // Convert campaign rules to MongoDB query (same logic as the audience
+    // preview). A campaign without rules targets every customer.
+    const query = buildCustomerQuery(campaign.rules) || {};
 
     console.log('Finding customers with query:', query);
 
@@ -93,7 +81,7 @@ exports.startCampaign = async (req, res) => {
     });
   } catch (error) {
     console.error('Campaign start error:', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 };
 
