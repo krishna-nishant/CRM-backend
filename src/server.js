@@ -26,12 +26,25 @@ app.use(cookieParser());
 app.use(passport.initialize());
 
 // CORS configuration
+const allowedOrigins = [process.env.FRONTEND_URL, process.env.BACKEND_URL, 'https://crm-pa87.onrender.com'].filter(Boolean);
 app.use(cors({
-  origin: [process.env.FRONTEND_URL, 'https://crm-pa87.onrender.com'],
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
+
+// The auth cookie is SameSite=None, so browsers send it on cross-site
+// requests. CORS does not stop a cross-site form POST from being executed,
+// so reject state-changing requests that come from an unknown origin.
+// Requests without an Origin header (server-to-server, curl) are allowed.
+app.use((req, res, next) => {
+  const origin = req.get('origin');
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || !origin || allowedOrigins.includes(origin)) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Origin not allowed' });
+});
 
 // Swagger UI setup
 app.use('/api-docs', (req, res, next) => {
