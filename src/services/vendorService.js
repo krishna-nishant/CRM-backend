@@ -23,7 +23,8 @@ class VendorService {
     // Simulate async delivery receipt (after 1-3 seconds)
     setTimeout(async () => {
       try {
-        await axios.post(`${process.env.BACKEND_URL}/api/delivery/receipt`, {
+        const baseUrl = process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 3000}`;
+        await axios.post(`${baseUrl}/api/campaigns/delivery/receipt`, {
           messageId,
           status: 'delivered',
           timestamp: new Date().toISOString()

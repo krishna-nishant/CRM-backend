@@ -99,8 +99,16 @@ exports.handleDeliveryReceipt = async (req, res) => {
       return res.status(404).json({ error: 'Message not found' });
     }
 
-    message.status = status.toUpperCase();
-    message.deliveredAt = new Date(timestamp);
+    // Map vendor receipt statuses onto the CommunicationLog status enum.
+    const receiptStatus = String(status).toUpperCase();
+    if (receiptStatus === 'DELIVERED' || receiptStatus === 'SENT') {
+      message.status = 'SENT';
+      message.deliveredAt = timestamp ? new Date(timestamp) : new Date();
+    } else if (receiptStatus === 'FAILED') {
+      message.status = 'FAILED';
+    } else {
+      return res.status(400).json({ error: 'Invalid status' });
+    }
     await message.save();
 
     // Update campaign stats
