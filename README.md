@@ -154,7 +154,6 @@ graph TD
    GOOGLE_CLIENT_ID=your_google_client_id
    GOOGLE_CLIENT_SECRET=your_google_client_secret
    JWT_SECRET=your_jwt_secret_key
-   JWT_REFRESH_SECRET=your_refresh_token_secret
    
    # URLs
    FRONTEND_URL=http://localhost:5173
@@ -162,6 +161,7 @@ graph TD
    
    # OpenAI Configuration
    OPENAI_API_KEY=your_openai_api_key
+   # OPENAI_MODEL=gpt-3.5-turbo
    ```
 
 3. Start the Server:
@@ -170,7 +170,6 @@ graph TD
    npm run dev
    
    # Production mode
-   npm run build
    npm start
    ```
 
@@ -179,10 +178,15 @@ graph TD
 | Variable | Description | Required | Default |
 |----------|-------------|----------|---------|
 | PORT | Server port | No | 3000 |
-| MONGODB_URI | MongoDB connection URL | Yes | - |
+| NODE_ENV | `production` enables secure cross-site cookies and the keep-alive ping | No | - |
+| MONGODB_URI | MongoDB connection URL | Yes | mongodb://localhost:27017/crm |
 | GOOGLE_CLIENT_ID | Google OAuth client ID | Yes | - |
+| GOOGLE_CLIENT_SECRET | Google OAuth client secret | Yes | - |
 | JWT_SECRET | JWT signing key | Yes | - |
-| OPENAI_API_KEY | OpenAI API key | Yes | - |
+| FRONTEND_URL | Frontend origin (CORS, OAuth redirects) | Yes | - |
+| BACKEND_URL | Public URL of this API (OAuth callback, keep-alive ping) | Yes | - |
+| OPENAI_API_KEY | OpenAI API key (AI suggestions and natural-language rules) | No | - |
+| OPENAI_MODEL | OpenAI chat model | No | gpt-3.5-turbo |
 
 ## 📊 API Documentation
 
