@@ -6,16 +6,18 @@ class MessageProcessor {
   constructor() {
     this.BATCH_SIZE = 50;
     this.BATCH_DELAY = 1000; // 1 second delay between batches
-    this.isProcessing = false;
+    // Campaigns currently being processed. Different campaigns can run at
+    // the same time; the same campaign cannot be processed twice at once.
+    this.processing = new Set();
   }
 
   async processCampaign(campaignId) {
-    if (this.isProcessing) {
-      throw new Error('Message processor is already running');
+    if (this.processing.has(campaignId)) {
+      throw new Error('Campaign is already being processed');
     }
 
     try {
-      this.isProcessing = true;
+      this.processing.add(campaignId);
       let processedCount = 0;
       let hasMore = true;
 
@@ -78,7 +80,7 @@ class MessageProcessor {
       console.error(`Error processing campaign ${campaignId}:`, error);
       throw error;
     } finally {
-      this.isProcessing = false;
+      this.processing.delete(campaignId);
     }
   }
 
