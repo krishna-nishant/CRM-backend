@@ -1,8 +1,19 @@
 const OpenAI = require('openai');
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
+const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-3.5-turbo';
+
+// Create the client on first use so the server can start (and the non-AI
+// features keep working) when OPENAI_API_KEY is not set.
+let openai = null;
+function getClient() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('AI features are not configured (OPENAI_API_KEY is not set)');
+  }
+  if (!openai) {
+    openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return openai;
+}
 
 // Function to convert natural language to rule structure
 async function convertNaturalLanguageToRules(prompt) {
@@ -50,8 +61,8 @@ Output: {
 
 Note: The system will automatically handle the currency symbol (₹) and number formatting. You should only return the numeric values without the currency symbol in the JSON response.`;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
+    const response = await getClient().chat.completions.create({
+      model: OPENAI_MODEL,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: prompt }
@@ -112,8 +123,8 @@ Note: The system will automatically handle the currency symbol (₹) and number 
 
 async function generateCampaignSuggestions() {
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
+    const response = await getClient().chat.completions.create({
+      model: OPENAI_MODEL,
       messages: [
         {
           role: "system",
